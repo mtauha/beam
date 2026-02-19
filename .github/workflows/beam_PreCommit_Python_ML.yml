@@ -117,6 +117,10 @@ jobs:
           PY_VER=${{ matrix.python_version }}
           PY_VER_CLEAN=${PY_VER//.}
           echo "py_ver_clean=$PY_VER_CLEAN" >> $GITHUB_OUTPUT
+      - name: Install build tools (cmake)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build build-essential
       - name: Run pythonPreCommit
         uses: ./.github/actions/gradle-command-self-hosted-action
         with:
