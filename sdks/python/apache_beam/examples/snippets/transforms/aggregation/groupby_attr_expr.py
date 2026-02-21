@@ -56,9 +56,8 @@ def groupby_attr_expr(test=None):
         | beam.GroupBy('recipe', is_berry=lambda x: 'berry' in x.fruit)
         | beam.Map(print))
     # [END groupby_attr_expr]
-
-  if test:
-    test(grouped)
+    if test:
+      test(grouped)
 
 
 if __name__ == '__main__':

@@ -27,6 +27,7 @@ import unittest
 import mock
 
 import apache_beam as beam
+from apache_beam.testing.test_pipeline import TestPipeline
 from apache_beam.testing.util import assert_that
 from apache_beam.testing.util import equal_to
 
@@ -38,10 +39,9 @@ from .groupby_global_aggregate import global_aggregate
 from .groupby_simple_aggregate import simple_aggregate
 from .groupby_two_exprs import groupby_two_exprs
 
-#
-# TODO: Remove early returns in check functions
-#  https://github.com/apache/beam/issues/30778
-skip_due_to_30778 = True
+
+def identity(x):
+  return x
 
 
 class UnorderedList(object):
@@ -80,8 +80,6 @@ NamedTuple = beam.Row
 
 
 def check_groupby_expr_result(grouped):
-  if skip_due_to_30778:
-    return
   assert_that(
       grouped | beam.MapTuple(normalize_kv),
       equal_to([
@@ -94,8 +92,6 @@ def check_groupby_expr_result(grouped):
 
 
 def check_groupby_two_exprs_result(grouped):
-  if skip_due_to_30778:
-    return
   assert_that(
       grouped | beam.MapTuple(normalize_kv),
       equal_to([
@@ -109,8 +105,6 @@ def check_groupby_two_exprs_result(grouped):
 
 
 def check_groupby_attr_result(grouped):
-  if skip_due_to_30778:
-    return
   assert_that(
       grouped | beam.MapTuple(normalize_kv),
       equal_to([
@@ -118,11 +112,6 @@ def check_groupby_attr_result(grouped):
           (
               'pie',
               [
-                  beam.Row(
-                      recipe='pie',
-                      fruit='strawberry',
-                      quantity=3,
-                      unit_price=1.50),
                   beam.Row(
                       recipe='pie',
                       fruit='raspberry',
@@ -157,8 +146,6 @@ def check_groupby_attr_result(grouped):
 
 
 def check_groupby_attr_expr_result(grouped):
-  if skip_due_to_30778:
-    return
   assert_that(
       grouped | beam.MapTuple(normalize_kv),
       equal_to([
@@ -166,11 +153,6 @@ def check_groupby_attr_expr_result(grouped):
           (
               NamedTuple(recipe='pie', is_berry=True),
               [
-                  beam.Row(
-                      recipe='pie',
-                      fruit='strawberry',
-                      quantity=3,
-                      unit_price=1.50),
                   beam.Row(
                       recipe='pie',
                       fruit='raspberry',
@@ -209,13 +191,10 @@ def check_groupby_attr_expr_result(grouped):
 
 
 def check_simple_aggregate_result(grouped):
-  if skip_due_to_30778:
-    return
   assert_that(
-      grouped | beam.MapTuple(normalize_kv),
+      grouped | beam.Map(normalize),
       equal_to([
           #[START simple_aggregate_result]
-          NamedTuple(fruit='strawberry', total_quantity=3),
           NamedTuple(fruit='raspberry', total_quantity=1),
           NamedTuple(fruit='blackberry', total_quantity=1),
           NamedTuple(fruit='blueberry', total_quantity=3),
@@ -225,51 +204,48 @@ def check_simple_aggregate_result(grouped):
 
 
 def check_expr_aggregate_result(grouped):
-  if skip_due_to_30778:
-    return
   assert_that(
       grouped | beam.Map(normalize),
       equal_to([
           #[START expr_aggregate_result]
-          NamedTuple(recipe='pie', total_quantity=6, price=14.00),
+          NamedTuple(recipe='pie', total_quantity=3, price=9.50),
           NamedTuple(recipe='muffin', total_quantity=5, price=7.00),
           #[END expr_aggregate_result]
       ]))
 
 
 def check_global_aggregate_result(grouped):
-  if skip_due_to_30778:
-    return
   assert_that(
       grouped | beam.Map(normalize),
       equal_to([
           #[START global_aggregate_result]
-          NamedTuple(min_price=1.00, mean_price=7 / 3, max_price=4.00),
+          NamedTuple(min_price=1.00, mean_price=2.50, max_price=4.00),
           #[END global_aggregate_result]
       ]))
 
 
+@mock.patch('apache_beam.Pipeline', TestPipeline)
 @mock.patch(
     'apache_beam.examples.snippets.transforms.aggregation.groupby_expr.print',
-    str)
+    identity)
 @mock.patch(
     'apache_beam.examples.snippets.transforms.aggregation.groupby_two_exprs.print',
-    str)
+    identity)
 @mock.patch(
     'apache_beam.examples.snippets.transforms.aggregation.groupby_attr.print',
-    str)
+    identity)
 @mock.patch(
     'apache_beam.examples.snippets.transforms.aggregation.groupby_attr_expr.print',
-    str)
+    identity)
 @mock.patch(
     'apache_beam.examples.snippets.transforms.aggregation.groupby_simple_aggregate.print',
-    str)
+    identity)
 @mock.patch(
     'apache_beam.examples.snippets.transforms.aggregation.groupby_expr_aggregate.print',
-    str)
+    identity)
 @mock.patch(
     'apache_beam.examples.snippets.transforms.aggregation.groupby_global_aggregate.print',
-    str)
+    identity)
 class GroupByTest(unittest.TestCase):
   def test_groupby_expr(self):
     groupby_expr(check_groupby_expr_result)

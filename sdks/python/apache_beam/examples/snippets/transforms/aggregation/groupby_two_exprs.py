@@ -47,9 +47,8 @@ def groupby_two_exprs(test=None):
         | beam.GroupBy(letter=lambda s: s[0], is_berry=lambda s: 'berry' in s)
         | beam.Map(print))
     # [END groupby_two_exprs]
-
-  if test:
-    test(grouped)
+    if test:
+      test(grouped)
 
 
 if __name__ == '__main__':

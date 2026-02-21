@@ -80,7 +80,7 @@
 
 ## Bugfixes
 
-* Fixed X (Java/Python) ([#X](https://github.com/apache/beam/issues/X)).
+* Fixed groupby_test.py tests to work with assert_that pipeline context validation (Python) ([#30778](https://github.com/apache/beam/issues/30778)).
 
 ## Known Issues
 

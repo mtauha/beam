@@ -58,9 +58,8 @@ def expr_aggregate(test=None):
                 lambda x: x.quantity * x.unit_price, sum, 'price')
         | beam.Map(print))
     # [END expr_aggregate]
-
-  if test:
-    test(grouped)
+    if test:
+      test(grouped)
 
 
 if __name__ == '__main__':
